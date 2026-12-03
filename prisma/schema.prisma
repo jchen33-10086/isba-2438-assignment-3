@@ -1,0 +1,38 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Topic {
+  id        Int        @id @default(autoincrement())
+  name      String
+  nameKey   String     @unique
+  createdAt DateTime   @default(now())
+  resources Resource[]
+}
+
+model Resource {
+  id        String         @id @default(uuid())
+  title     String
+  url       String
+  topicId   Int
+  topic     Topic          @relation(fields: [topicId], references: [id])
+  notes     PracticeNote[]
+  createdAt DateTime       @default(now())
+
+  @@index([topicId])
+}
+
+model PracticeNote {
+  id         String   @id @default(uuid())
+  content    String
+  resourceId String
+  resource   Resource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@index([resourceId])
+}
